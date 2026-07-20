@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media S2 &amp; Security Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f172a'/><path d='M8,30 C6,24 9,19 7,14 C11,17 10,23 9,27 C11,20 13,16 12,11 C15,15 15,21 14,27 C16,20 18,15 17,11 C19,15 20,20 18,27 C17,21 20,16 22,14 C21,19 22,24 20,30Z' fill='%23f97316'/><path d='M11,30 C10,25 12,21 11,17 C13,20 13,24 12,28 C13.5,22 15,19 14,15 C16,19 16.5,23 15,28 C16.5,23 18,19 17,15 C19,19 19.5,23 18,28 C18,23 20,20 20,17 C21,21 21,25 20,30Z' fill='%23fde68a'/><ellipse cx='16' cy='19' rx='6' ry='7' fill='%233b82f6'/><circle cx='16' cy='12' r='4' fill='%233b82f6'/><line x1='16' y1='13.5' x2='16' y2='25' stroke='%231d4ed8' stroke-width='1.5' opacity='0.7'/><circle cx='14' cy='11.5' r='1.4' fill='white'/><circle cx='18' cy='11.5' r='1.4' fill='white'/><circle cx='14.4' cy='11.7' r='0.7' fill='%231e3a8a'/><circle cx='18.4' cy='11.7' r='0.7' fill='%231e3a8a'/><line x1='14' y1='8.5' x2='11.5' y2='5' stroke='%2393c5fd' stroke-width='1.5' stroke-linecap='round'/><line x1='18' y1='8.5' x2='20.5' y2='5' stroke='%2393c5fd' stroke-width='1.5' stroke-linecap='round'/><circle cx='11.5' cy='5' r='1.5' fill='%2393c5fd'/><circle cx='20.5' cy='5' r='1.5' fill='%2393c5fd'/><line x1='10' y1='16' x2='5' y2='14' stroke='%2393c5fd' stroke-width='1.5' stroke-linecap='round'/><line x1='10' y1='19.5' x2='5' y2='19.5' stroke='%2393c5fd' stroke-width='1.5' stroke-linecap='round'/><line x1='10' y1='23' x2='5' y2='25' stroke='%2393c5fd' stroke-width='1.5' stroke-linecap='round'/><line x1='22' y1='16' x2='27' y2='14' stroke='%2393c5fd' stroke-width='1.5' stroke-linecap='round'/><line x1='22' y1='19.5' x2='27' y2='19.5' stroke='%2393c5fd' stroke-width='1.5' stroke-linecap='round'/><line x1='22' y1='23' x2='27' y2='25' stroke='%2393c5fd' stroke-width='1.5' stroke-linecap='round'/></svg>">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f5f5f5;
+            --bg-tertiary: #e8e8e8;
+            --text-primary: #1a1a1a;
+            --text-secondary: #4a4a4a;
+            --text-muted: #767676;
+            --border-color: #d0d0d0;
+            --accent-color: #3b82f6;
+            --accent-hover: #2563eb;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-primary: #1a1a1a;
+                --bg-secondary: #2d2d2d;
+                --bg-tertiary: #3d3d3d;
+                --text-primary: #e0e0e0;
+                --text-secondary: #b0b0b0;
+                --text-muted: #808080;
+                --border-color: #404040;
+                --accent-color: #60a5fa;
+                --accent-hover: #3b82f6;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .dashboard-container {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .header {
+            background-color: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+        }
+
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .title-section h1 {
+            font-size: 28px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .title-section .subtitle {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        /* Push the Reset filters group to the right of the controls row so it
+           sits under the filter tiles instead of taking a new row. */
+        .control-group-right {
+            margin-left: auto;
+        }
+
+        /* Component leaderboard: a compact two-column tally of the currently
+           visible bugs, grouped by component and ranked by count. */
+        .leaderboard {
+            background-color: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 12px 16px;
+            min-width: 240px;
+        }
+
+        .leaderboard-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .leaderboard-list {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            /* Show ~5 components, then scroll the rest so the header stays a
+               consistent height regardless of how many are visible. */
+            max-height: 118px;
+            overflow-y: auto;
+            /* Keep the counts clear of the scrollbar. */
+            padding-right: 10px;
+        }
+
+        .leaderboard-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 12px;
+            font-size: 13px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.15s;
+        }
+
+        .leaderboard-row:hover {
+            background-color: var(--bg-primary);
+        }
+
+        .leaderboard-row.active {
+            background-color: var(--accent-color);
+        }
+
+        .leaderboard-row.active .lb-component,
+        .leaderboard-row.active .lb-count {
+            color: #ffffff;
+        }
+
+        .leaderboard-row .lb-component {
+            color: var(--text-primary);
+        }
+
+        .leaderboard-row .lb-count {
+            color: var(--accent-color);
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .leaderboard-empty {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-card {
+            background-color: var(--bg-tertiary);
+            padding: 12px 20px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .stat-card .icon {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        .stat-card .count {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-color);
+        }
+
+        .stat-card .label {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Tag count boxes double as filter toggles: bright when enabled,
+           their base color when disabled. */
+        .toggle-card {
+            cursor: pointer;
+            user-select: none;
+            color: #ffffff;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+            background-color: var(--toggle-base);
+            transition: background-color 0.2s, opacity 0.2s, box-shadow 0.2s, transform 0.1s;
+        }
+
+        .toggle-card.enabled {
+            background-color: var(--toggle-bright);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
+        }
+
+        .toggle-card:not(.enabled) {
+            opacity: 0.6;
+        }
+
+        .toggle-card:hover {
+            transform: translateY(-1px);
+        }
+
+        .toggle-card .icon,
+        .toggle-card .count,
+        .toggle-card .label {
+            color: #ffffff;
+        }
+
+        /* The three security tiles are grouped so a shared caption can sit
+           centered beneath just them. */
+        .security-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .security-tiles {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .security-note {
+            text-align: center;
+            font-size: 11px;
+            font-style: italic;
+            color: var(--text-muted);
+        }
+
+        .toggle-other        { --toggle-base: #2f6fed; --toggle-bright: #4a86ff; }
+        .toggle-stalled      { --toggle-base: #d97706; --toggle-bright: #f59e0b; }
+        .toggle-sec-high     { --toggle-base: #dc2626; --toggle-bright: #f04444; }
+        .toggle-sec-moderate { --toggle-base: #ea580c; --toggle-bright: #f97316; }
+        .toggle-sec-low      { --toggle-base: #6b7280; --toggle-bright: #98a1af; }
+        .toggle-ai           { --toggle-base: #7c3aed; --toggle-bright: #9d5cff; }
+
+        .controls {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .control-group label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .api-key-input {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            width: 200px;
+        }
+
+        .api-key-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
+        .refresh-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.2s;
+        }
+
+        .refresh-btn:hover {
+            background-color: var(--accent-hover);
+        }
+
+        .refresh-btn:disabled {
+            background-color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .reset-btn {
+            background-color: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+        }
+
+        .reset-btn:hover {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .table-container {
+            background-color: var(--bg-secondary);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: grid;
+            grid-template-columns: 80px 2fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
+            gap: 4px;
+            padding: 16px;
+            background-color: var(--bg-tertiary);
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .table-header-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            user-select: none;
+            min-width: 0;
+        }
+
+        .table-header-item:hover {
+            color: var(--text-primary);
+        }
+
+        .table-header-item .sort-icon {
+            font-size: 12px;
+            color: var(--text-muted);
+            transition: opacity 0.2s;
+        }
+
+        .table-header-item.sorted .sort-icon {
+            opacity: 1;
+            color: var(--accent-color);
+        }
+
+        .bug-list {
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .bug-entry {
+            display: grid;
+            grid-template-columns: 80px 2fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
+            gap: 4px;
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 13px;
+            transition: background-color 0.2s;
+        }
+
+        .bug-entry:last-child {
+            border-bottom: none;
+        }
+
+        .bug-entry:hover {
+            background-color: var(--bg-tertiary);
+        }
+
+        .bug-entry .bug-number {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+
+        .bug-entry a {
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+
+        .bug-entry a:hover {
+            text-decoration: underline;
+        }
+
+        .bug-title {
+            word-break: break-word;
+            line-height: 1.4;
+        }
+
+        .bug-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .bug-data {
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .bug-data .date {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .priority-high { color: var(--danger-color); }
+        .priority-medium { color: var(--warning-color); }
+        .priority-low { color: var(--success-color); }
+
+        .status-open { color: var(--danger-color); }
+        .status-closed { color: var(--text-muted); }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .tag-stalled {
+            background-color: #fef3c7;
+            color: #78350f;
+        }
+
+        .tag-sec-high {
+            background-color: #dc2626;
+            color: #ffffff;
+        }
+
+        .tag-sec-moderate {
+            background-color: #ea580c;
+            color: #ffffff;
+        }
+
+        .tag-sec-low {
+            background-color: #9ca3af;
+            color: #1f2937;
+        }
+
+        .tag-ai-involved {
+            background-color: #7c3aed;
+            color: #ffffff;
+        }
+
+        .tag-meta-hidden {
+            opacity: 0.5;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+
+        .error {
+            text-align: center;
+            padding: 40px;
+            color: var(--danger-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+
+            .header-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .stats {
+                justify-content: space-between;
+            }
+
+            .stat-card {
+                flex: 1;
+                justify-content: center;
+            }
+
+            /* The multi-column grid can't stay legible on a phone, so each bug
+               becomes a stacked, labeled card and the shared header is hidden.
+               This scales to any number of columns without re-tuning a grid. */
+            .table-header {
+                display: none;
+            }
+
+            .bug-entry {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .bug-entry .bug-number::before {
+                content: "Bug #";
+                font-weight: 600;
+                color: var(--text-secondary);
+            }
+
+            .bug-data[data-label]::before {
+                content: attr(data-label) ": ";
+                font-weight: 600;
+                color: var(--text-secondary);
+            }
+
+            /* Let stacked values wrap instead of truncating with an ellipsis. */
+            .bug-data {
+                white-space: normal;
+                overflow: visible;
+                text-overflow: clip;
+            }
+
+            .bug-list {
+                max-height: 50vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <header class="header">
+            <div class="header-row">
+                <div class="title-section">
+                    <h1>Media S2 &amp; Security Dashboard</h1>
+                    <p class="subtitle">Mozilla Media S2 &amp; Security Bug Tracking</p>
+                </div>
+                <div class="leaderboard">
+                    <div class="leaderboard-title">Bugs by Component</div>
+                    <div class="leaderboard-list" id="leaderboardList">
+                        <div class="leaderboard-empty">No bugs loaded yet.</div>
+                    </div>
+                </div>
+                <div class="stats">
+                    <div class="stat-card toggle-card enabled toggle-other" data-tag="untagged" onclick="toggleTagFilter('untagged')" title="Toggle visibility of untagged bugs (those without any of the tags at right)">
+                        <span class="icon">
+                            <i class="fas fa-bug"></i>
+                        </span>
+                        <div>
+                            <span class="count" id="totalCount">0</span>
+                            <div class="label">Total Bugs</div>
+                        </div>
+                    </div>
+                    <div class="stat-card toggle-card enabled toggle-stalled" data-tag="stalled" onclick="toggleTagFilter('stalled')" title="Toggle visibility of stalled bugs">
+                        <span class="icon">
+                            <i class="fas fa-clock"></i>
+                        </span>
+                        <div>
+                            <span class="count" id="stalledCount">0</span>
+                            <div class="label">Stalled</div>
+                        </div>
+                    </div>
+                    <div class="security-group">
+                        <div class="security-tiles">
+                            <div class="stat-card toggle-card enabled toggle-sec-high" data-tag="sec-high" onclick="toggleTagFilter('sec-high')" title="Toggle visibility of sec-high bugs">
+                                <span class="icon">
+                                    <i class="fas fa-shield-alt"></i>
+                                </span>
+                                <div>
+                                    <span class="count" id="secHighCount">0</span>
+                                    <div class="label">Sec-High</div>
+                                </div>
+                            </div>
+                            <div class="stat-card toggle-card enabled toggle-sec-moderate" data-tag="sec-moderate" onclick="toggleTagFilter('sec-moderate')" title="Toggle visibility of sec-moderate bugs">
+                                <span class="icon">
+                                    <i class="fas fa-shield-alt"></i>
+                                </span>
+                                <div>
+                                    <span class="count" id="secModerateCount">0</span>
+                                    <div class="label">Sec-Moderate</div>
+                                </div>
+                            </div>
+                            <div class="stat-card toggle-card enabled toggle-sec-low" data-tag="sec-low" onclick="toggleTagFilter('sec-low')" title="Toggle visibility of sec-low bugs">
+                                <span class="icon">
+                                    <i class="fas fa-shield-alt"></i>
+                                </span>
+                                <div>
+                                    <span class="count" id="secLowCount">0</span>
+                                    <div class="label">Sec-Low</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="security-note"><hr>(security filters ignore severity)</div>
+                    </div>
+                    <div class="stat-card toggle-card enabled toggle-ai" data-tag="ai-involved" onclick="toggleTagFilter('ai-involved')" title="Toggle visibility of AI-involved bugs">
+                        <span class="icon">
+                            <i class="fas fa-brain"></i>
+                        </span>
+                        <div>
+                            <span class="count" id="aiInvolvedCount">0</span>
+                            <div class="label">AI-Involved</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="controls">
+                <div class="control-group">
+                    <label for="apiKeyInput">API Key:</label>
+                    <input type="password" id="apiKeyInput" class="api-key-input" placeholder="Enter API key (optional)">
+                    <button class="refresh-btn" onclick="refreshData()">
+                        <i class="fas fa-sync-alt"></i>
+                        Refresh
+                    </button>
+                </div>
+                <div class="control-group">
+                    <button class="reset-btn" onclick="copyBugListUrl(this)" title="Copy a Bugzilla buglist.cgi URL for all currently visible bugs to the clipboard">
+                        <i class="fas fa-clipboard"></i>
+                        Copy bug list URL
+                    </button>
+                </div>
+                <div class="control-group control-group-right">
+                    <button class="reset-btn" onclick="resetFilters()" title="Re-enable all filter toggles">
+                        <i class="fas fa-filter-circle-xmark"></i>
+                        Reset filters
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="table-container">
+            <div class="table-header">
+                <div class="table-header-item" onclick="sortTable('id')" data-sort="id">
+                    Bug # <span class="sort-icon" id="sort-id">⇅</span>
+                </div>
+                <div class="table-header-item" onclick="sortTable('title')" data-sort="title">
+                    Title <span class="sort-icon" id="sort-title">⇅</span>
+                </div>
+                <div class="table-header-item" onclick="sortTable('component')" data-sort="component">
+                    Component <span class="sort-icon" id="sort-component">⇅</span>
+                </div>
+                <div class="table-header-item" onclick="sortTable('status')" data-sort="status">
+                    Status <span class="sort-icon" id="sort-status">⇅</span>
+                </div>
+                <div class="table-header-item" onclick="sortTable('priority')" data-sort="priority">
+                    Priority <span class="sort-icon" id="sort-priority">⇅</span>
+                </div>
+                <div class="table-header-item" onclick="sortTable('severity')" data-sort="severity">
+                    Severity <span class="sort-icon" id="sort-severity">⇅</span>
+                </div>
+                <div class="table-header-item" onclick="sortTable('assignee')" data-sort="assignee">
+                    Assignee <span class="sort-icon" id="sort-assignee">⇅</span>
+                </div>
+                <div class="table-header-item" onclick="sortTable('created')" data-sort="created">
+                    Created <span class="sort-icon" id="sort-created">⇅</span>
+                </div>
+                <div class="table-header-item" onclick="sortTable('updated')" data-sort="updated">
+                    Updated <span class="sort-icon" id="sort-updated">⇅</span>
+                </div>
+            </div>
+            <div class="bug-list" id="bugList">
+                <div class="empty-state">
+                    <i class="fas fa-search" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
+                    <p>Enter an API key and click Refresh to load bugs, or load without an API key.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Configuration
+        const BUGZILLA_URL = 'https://bugzilla.mozilla.org/rest/bug';
+        // All components live under the Core product (see PRODUCT below).
+        // Note: 'Web Audio' is a standalone Core component, NOT prefixed with
+        // 'Audio/Video:' like its siblings.
+        const PRODUCT = 'Core';
+        const COMPONENTS = [
+            'Audio/Video',
+            'Audio/Video: cubeb',
+            'Audio/Video: GMP',
+            'Audio/Video: MediaStreamGraph',
+            'Audio/Video: Playback',
+            'Audio/Video: Recording',
+            'Audio/Video: Web Codecs',
+            'Web Audio'
+        ];
+
+        // State
+        let allBugs = [];
+        let filteredBugs = [];
+        let sortColumn = 'id';
+        let sortDirection = 'desc';
+        // Active component filter from the leaderboard; null means all.
+        let componentFilter = null;
+
+        // Keyword-backed filter toggles; all enabled (visible) by default.
+        const TAG_KEYWORDS = ['stalled', 'sec-high', 'sec-moderate', 'sec-low', 'ai-involved'];
+        // The 'untagged' pseudo-filter (the first tile) governs entries that
+        // carry none of TAG_KEYWORDS.
+        const tagFilters = {
+            'untagged': true,
+            'stalled': true,
+            'sec-high': true,
+            'sec-moderate': true,
+            'sec-low': true,
+            'ai-involved': true
+        };
+
+        // Cookie utilities
+        function setCookie(name, value, days = 365) {
+            const expires = new Date();
+            expires.setTime(expires.getTime() + days * 24 * 60 * 60 * 1000);
+            document.cookie = `${name}=${encodeURIComponent(value)};expires=${expires.toUTCString()};path=/;SameSite=Lax`;
+        }
+
+        function getCookie(name) {
+            const nameEQ = name + '=';
+            const ca = document.cookie.split(';');
+            for (let i = 0; i < ca.length; i++) {
+                let c = ca[i].trim();
+                if (c.indexOf(nameEQ) === 0) return decodeURIComponent(c.substring(nameEQ.length));
+            }
+            return null;
+        }
+
+        // Date utilities
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        function formatSimpleDate(dateStr) {
+            if (!dateStr) return '';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric'
+            });
+        }
+
+        function getTwoYearsAgo() {
+            const date = new Date();
+            date.setFullYear(date.getFullYear() - 2);
+            return date.toISOString();
+        }
+
+        // Filter bugs by date (within 2 years)
+        function isRecentActivity(bug) {
+            // If no last_change_time, check creation_time
+            let lastChange = bug.last_change_time;
+            if (!lastChange && bug.creation_time) {
+                lastChange = bug.creation_time;
+            }
+            if (!lastChange) return false;
+
+            const twoYearsAgo = new Date(getTwoYearsAgo());
+            const lastChangeDate = new Date(lastChange);
+            return lastChangeDate >= twoYearsAgo;
+        }
+
+        // Initialize
+        function init() {
+            // Load API key from cookie
+            const storedApiKey = getCookie('bugzilla_api_key');
+            if (storedApiKey) {
+                document.getElementById('apiKeyInput').value = storedApiKey;
+            }
+
+            // Delegate leaderboard clicks so rows re-rendered on each update
+            // stay interactive without re-binding.
+            const lbList = document.getElementById('leaderboardList');
+            if (lbList) {
+                lbList.addEventListener('click', (e) => {
+                    const row = e.target.closest('.leaderboard-row');
+                    if (row && row.dataset.component) {
+                        toggleComponentFilter(row.dataset.component);
+                    }
+                });
+            }
+
+            // Initial load
+            refreshData();
+        }
+
+        // Keywords that mark a bug as security-relevant. These are surfaced
+        // regardless of severity (see fetchBugs) so open security issues aren't
+        // hidden just because they lack, or carry a non-S2, severity rating.
+        const SECURITY_KEYWORDS = ['sec-high', 'sec-moderate', 'sec-low'];
+
+        // Build the shared query params for a Bugzilla component query
+        function buildBaseParams(apiKey) {
+            const params = new URLSearchParams({
+                product: PRODUCT,
+                bug_status: '__open__',
+                include_fields: 'id,summary,component,status,priority,severity,assigned_to,creation_time,last_change_time,keywords',
+                limit: 0
+            });
+
+            // Add each component as a separate parameter
+            COMPONENTS.forEach(comp => {
+                params.append('component', comp);
+            });
+
+            if (apiKey) {
+                params.append('api_key', apiKey);
+            }
+
+            return params;
+        }
+
+        // Run a single Bugzilla query and return its bugs array
+        async function queryBugs(params) {
+            console.log('Fetching from URL:', `${BUGZILLA_URL}?${params.toString()}`);
+            const response = await fetch(`${BUGZILLA_URL}?${params.toString()}`);
+            const data = await response.json();
+            console.log('API Response:', data);
+
+            if (!data.bugs) {
+                throw new Error(data.error?.msg || 'Failed to fetch bugs');
+            }
+
+            return data.bugs;
+        }
+
+        // Fetch data from Bugzilla API.
+        //
+        // Two queries are merged:
+        //   1. The S2 burndown core (bug_severity=S2) -- the dashboard's reason
+        //      for being.
+        //   2. Every open security-flagged bug in these components, at ANY
+        //      severity (including undesignated). This ensures security issues
+        //      aren't silently dropped just because they're not rated S2.
+        // The union is deduped by bug id.
+        async function fetchBugs(apiKey) {
+            const s2Params = buildBaseParams(apiKey);
+            s2Params.append('bug_severity', 'S2');
+
+            const secParams = buildBaseParams(apiKey);
+            secParams.append('keywords', SECURITY_KEYWORDS.join(','));
+            secParams.append('keywords_type', 'anywords');
+
+            const [s2Bugs, secBugs] = await Promise.all([
+                queryBugs(s2Params),
+                queryBugs(secParams)
+            ]);
+
+            console.log(`S2 bugs: ${s2Bugs.length}, security bugs (any severity): ${secBugs.length}`);
+
+            // Merge and dedupe by id (a bug can satisfy both queries)
+            const byId = new Map();
+            s2Bugs.forEach(bug => byId.set(bug.id, bug));
+            secBugs.forEach(bug => byId.set(bug.id, bug));
+            const bugs = Array.from(byId.values());
+
+            console.log(`Total bugs after merge/dedupe: ${bugs.length}`);
+
+            // Filter out bugs with "meta" keyword
+            const nonMetaBugs = bugs.filter(bug => {
+                const keywords = bug.keywords || [];
+                return !keywords.includes('meta');
+            });
+
+            console.log(`Bugs after removing meta: ${nonMetaBugs.length}`);
+
+            // Filter by recent activity (within 2 years)
+            const twoYearsAgo = new Date(getTwoYearsAgo());
+            console.log('Two years ago:', twoYearsAgo.toISOString());
+
+            const recentBugs = nonMetaBugs.filter(bug => {
+                const hasChange = !!bug.last_change_time;
+                const hasCreate = !!bug.creation_time;
+                const result = isRecentActivity(bug);
+                if (!result) {
+                    console.log(`Bug ${bug.id}: last_change=${bug.last_change_time}, creation=${bug.creation_time}, recent=${result}`);
+                }
+                return result;
+            });
+
+            console.log(`Bugs after date filter: ${recentBugs.length}`);
+
+            return recentBugs;
+        }
+
+        // Refresh data
+        async function refreshData() {
+            const apiKey = document.getElementById('apiKeyInput').value;
+            if (apiKey) {
+                setCookie('bugzilla_api_key', apiKey);
+            }
+
+            const bugList = document.getElementById('bugList');
+            const refreshBtn = document.querySelector('.refresh-btn');
+
+            bugList.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i> Loading bugs...</div>';
+            refreshBtn.disabled = true;
+
+            try {
+                allBugs = await fetchBugs(apiKey);
+                updateSortIcons();
+                applyTagFilters();
+            } catch (error) {
+                console.error('Error fetching bugs:', error);
+                bugList.innerHTML = `
+                    <div class="error">
+                        <i class="fas fa-exclamation-circle" style="font-size: 48px; margin-bottom: 16px;"></i>
+                        <p>Error loading bugs: ${error.message}</p>
+                        <p style="font-size: 12px; margin-top: 8px;">If using an API key, please verify it's correct.</p>
+                    </div>
+                `;
+            } finally {
+                refreshBtn.disabled = false;
+            }
+        }
+
+        // A bug passes the tag filters if any tag it carries is toggled on.
+        // Bugs with none of TAG_KEYWORDS are governed by the 'untagged' toggle
+        // (first tile).
+        function passesTagFilters(bug) {
+            const keywords = bug.keywords || [];
+            const present = TAG_KEYWORDS.filter(tag => keywords.includes(tag));
+            if (present.length === 0) return tagFilters['untagged'];
+            return present.some(tag => tagFilters[tag]);
+        }
+
+        // A bug is visible if it passes the tag filters and matches the active
+        // component filter (if any).
+        function isBugVisible(bug) {
+            if (!passesTagFilters(bug)) return false;
+            if (componentFilter && bug.component !== componentFilter) return false;
+            return true;
+        }
+
+        // Toggle the leaderboard's component filter. Clicking the active
+        // component clears it, showing all components again.
+        function toggleComponentFilter(component) {
+            componentFilter = (componentFilter === component) ? null : component;
+            applyTagFilters();
+        }
+
+        // Toggle a tag filter and refresh the view
+        function toggleTagFilter(tag) {
+            tagFilters[tag] = !tagFilters[tag];
+            const card = document.querySelector(`.toggle-card[data-tag="${tag}"]`);
+            if (card) card.classList.toggle('enabled', tagFilters[tag]);
+            applyTagFilters();
+        }
+
+        // Re-enable every filter toggle and clear the component filter,
+        // showing all entries
+        function resetFilters() {
+            Object.keys(tagFilters).forEach(tag => { tagFilters[tag] = true; });
+            document.querySelectorAll('.toggle-card').forEach(card => card.classList.add('enabled'));
+            componentFilter = null;
+            applyTagFilters();
+        }
+
+        // Build a Bugzilla buglist.cgi URL for every currently visible bug and
+        // copy it to the clipboard. Reflects the active filters (filteredBugs).
+        async function copyBugListUrl(btn) {
+            if (!filteredBugs.length) {
+                flashButton(btn, 'No visible bugs', 'fa-triangle-exclamation');
+                return;
+            }
+
+            const ids = filteredBugs.map(bug => bug.id).join(',');
+            const url = `https://bugzilla.mozilla.org/buglist.cgi?bug_id=${ids}`;
+
+            // 1. Modern async clipboard API. Requires a secure context and page
+            //    focus; often unavailable when the file is opened via file://.
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                try {
+                    await navigator.clipboard.writeText(url);
+                    flashButton(btn, 'Copied!', 'fa-check');
+                    return;
+                } catch (err) {
+                    console.warn('clipboard.writeText failed, falling back:', err);
+                }
+            }
+
+            // 2. Legacy execCommand copy via a temporary, selected textarea.
+            if (copyViaTextarea(url)) {
+                flashButton(btn, 'Copied!', 'fa-check');
+                return;
+            }
+
+            // 3. Last resort: surface the URL so it can be copied by hand. This
+            //    always works even when the clipboard is blocked entirely.
+            flashButton(btn, 'Copy manually', 'fa-triangle-exclamation');
+            window.prompt('Copy this Bugzilla URL:', url);
+        }
+
+        // Copy text using a temporary textarea + execCommand. Returns whether
+        // the copy reported success.
+        function copyViaTextarea(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '0';
+            ta.style.left = '0';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            ta.setSelectionRange(0, text.length);
+            let ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            document.body.removeChild(ta);
+            return ok;
+        }
+
+        // Briefly swap a button's icon + label to give click feedback, then
+        // restore its original contents.
+        function flashButton(btn, message, iconClass) {
+            if (!btn) return;
+            const original = btn.innerHTML;
+            btn.innerHTML = `<i class="fas ${iconClass}"></i> ${message}`;
+            setTimeout(() => { btn.innerHTML = original; }, 1500);
+        }
+
+        // Recompute the visible set from the tag filters, then sort + render
+        function applyTagFilters() {
+            filteredBugs = allBugs.filter(isBugVisible);
+            applySort();
+            updateStats();
+            updateLeaderboard();
+        }
+
+        // Tally bugs by component and render the leaderboard, ranked by count
+        // (ties broken alphabetically). Counts reflect the tag filters but
+        // ignore the component filter, so every component stays visible and
+        // clickable; the active component is highlighted.
+        function updateLeaderboard() {
+            const el = document.getElementById('leaderboardList');
+            if (!el) return;
+
+            const counts = {};
+            allBugs.filter(passesTagFilters).forEach(bug => {
+                const comp = bug.component || 'Unknown';
+                counts[comp] = (counts[comp] || 0) + 1;
+            });
+
+            const rows = Object.entries(counts)
+                .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+
+            if (!rows.length) {
+                el.innerHTML = '<div class="leaderboard-empty">No visible bugs.</div>';
+                return;
+            }
+
+            el.innerHTML = rows.map(([comp, count]) => {
+                const active = comp === componentFilter ? ' active' : '';
+                const title = comp === componentFilter
+                    ? `Showing only ${comp} — click to clear`
+                    : `Click to show only ${comp}`;
+                return `
+                    <div class="leaderboard-row${active}" data-component="${escapeHtml(comp)}" title="${escapeHtml(title)}">
+                        <span class="lb-component">${escapeHtml(comp)}</span>
+                        <span class="lb-count">${count}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Reflect the current sort column/direction in the header icons
+        function updateSortIcons() {
+            document.querySelectorAll('.sort-icon').forEach(icon => {
+                icon.parentElement.classList.remove('sorted');
+                icon.textContent = '⇅';
+            });
+
+            const currentSortIcon = document.getElementById(`sort-${sortColumn}`);
+            if (currentSortIcon) {
+                currentSortIcon.parentElement.classList.add('sorted');
+                currentSortIcon.textContent = sortDirection === 'asc' ? '↑' : '↓';
+            }
+        }
+
+        // Sort filteredBugs by the current column/direction, then render
+        function applySort() {
+            // Map UI column keys to their actual Bugzilla bug fields
+            const fieldMap = {
+                id: 'id',
+                title: 'summary',
+                component: 'component',
+                status: 'status',
+                priority: 'priority',
+                severity: 'severity',
+                assignee: 'assigned_to',
+                created: 'creation_time',
+                updated: 'last_change_time'
+            };
+            const field = fieldMap[sortColumn] || sortColumn;
+
+            filteredBugs.sort((a, b) => {
+                let aValue = a[field];
+                let bValue = b[field];
+
+                // Handle null/undefined values
+                if (aValue === null || aValue === undefined) aValue = '';
+                if (bValue === null || bValue === undefined) bValue = '';
+
+                // For dates, compare as timestamps
+                if (sortColumn === 'created' || sortColumn === 'updated') {
+                    aValue = new Date(aValue).getTime();
+                    bValue = new Date(bValue).getTime();
+                }
+
+                // String comparison
+                if (typeof aValue === 'string') {
+                    aValue = aValue.toLowerCase();
+                    bValue = bValue.toLowerCase();
+                }
+
+                if (aValue < bValue) return sortDirection === 'asc' ? -1 : 1;
+                if (aValue > bValue) return sortDirection === 'asc' ? 1 : -1;
+                return 0;
+            });
+
+            renderBugs();
+        }
+
+        // Handle a header click: update the column/direction, then re-sort
+        function sortTable(column) {
+            if (sortColumn === column) {
+                sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortColumn = column;
+                sortDirection = 'desc'; // Default to descending for new columns
+            }
+
+            updateSortIcons();
+            applySort();
+        }
+
+        // Update statistics. Total reflects the currently visible set; the
+        // per-tag counts are a stable inventory of the full fetched dataset.
+        function updateStats() {
+            const countWithKeyword = keyword =>
+                allBugs.filter(bug => (bug.keywords || []).includes(keyword)).length;
+
+            document.getElementById('totalCount').textContent = filteredBugs.length;
+            document.getElementById('stalledCount').textContent = countWithKeyword('stalled');
+            document.getElementById('secHighCount').textContent = countWithKeyword('sec-high');
+            document.getElementById('secModerateCount').textContent = countWithKeyword('sec-moderate');
+            document.getElementById('secLowCount').textContent = countWithKeyword('sec-low');
+            document.getElementById('aiInvolvedCount').textContent = countWithKeyword('ai-involved');
+        }
+
+        // Render bugs
+        function renderBugs() {
+            const bugList = document.getElementById('bugList');
+
+            if (filteredBugs.length === 0) {
+                bugList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
+                        <p>No bugs found matching your criteria.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const resultHtml = filteredBugs.map(bug => {
+                const keywords = bug.keywords || [];
+                const hasStalled = keywords.includes('stalled');
+                const hasSecHigh = keywords.includes('sec-high');
+                const hasSecModerate = keywords.includes('sec-moderate');
+                const hasSecLow = keywords.includes('sec-low');
+                const hasAiInvolved = keywords.includes('ai-involved');
+
+                // Tag HTML - show only the specific keywords that are present.
+                // Order: security tags first (high -> moderate -> low), then
+                // stalled, and finally AI-involved. (Severity now has its own
+                // column, so it's no longer shown as a badge here.)
+                let tagsHtml = '';
+                if (hasSecHigh) {
+                    tagsHtml += `<span class="tag tag-sec-high" title="Has sec-high keyword"><i class="fas fa-shield-alt"></i> sec-high</span>`;
+                }
+                if (hasSecModerate) {
+                    tagsHtml += `<span class="tag tag-sec-moderate" title="Has sec-moderate keyword"><i class="fas fa-shield-alt"></i> sec-moderate</span>`;
+                }
+                if (hasSecLow) {
+                    tagsHtml += `<span class="tag tag-sec-low" title="Has sec-low keyword"><i class="fas fa-shield-alt"></i> sec-low</span>`;
+                }
+                if (hasStalled) {
+                    tagsHtml += `<span class="tag tag-stalled" title="Has stalled keyword"><i class="fas fa-clock"></i> Stalled</span>`;
+                }
+                if (hasAiInvolved) {
+                    tagsHtml += `<span class="tag tag-ai-involved" title="Has AI-involved keyword"><i class="fas fa-brain"></i> AI-Involved</span>`;
+                }
+                if (tagsHtml) {
+                    tagsHtml = `<div class="bug-tags">${tagsHtml}</div>`;
+                }
+
+                // Priority classes
+                let priorityClass = 'priority-medium';
+                const priority = (bug.priority || '').toLowerCase();
+                if (priority.includes('high') || priority.includes('blocker') || priority.includes('critical')) {
+                    priorityClass = 'priority-high';
+                } else if (priority.includes('low')) {
+                    priorityClass = 'priority-low';
+                }
+
+                // Status classes
+                let statusClass = 'status-open';
+                const isClosed = !bug.is_open;
+                if (isClosed) statusClass = 'status-closed';
+
+                return `
+                    <div class="bug-entry">
+                        <div class="bug-number">${bug.id}</div>
+                        <div class="bug-title">
+                            ${tagsHtml}
+                            <a href="https://bugzilla.mozilla.org/show_bug.cgi?id=${bug.id}" target="_blank" rel="noopener">
+                                ${escapeHtml(bug.summary)}
+                            </a>
+                        </div>
+                        <div class="bug-data" data-label="Component">${escapeHtml(bug.component || 'N/A')}</div>
+                        <div class="bug-data ${statusClass}" data-label="Status">${escapeHtml(bug.status || 'N/A')}</div>
+                        <div class="bug-data ${priorityClass}" data-label="Priority">${escapeHtml(bug.priority || 'N/A')}</div>
+                        <div class="bug-data" data-label="Severity">${escapeHtml(bug.severity || 'N/A')}</div>
+                        <div class="bug-data" data-label="Assignee" title="${escapeHtml(bug.assigned_to || 'Unassigned')}">
+                            ${escapeHtml(bug.assigned_to || '-')}
+                        </div>
+                        <div class="bug-data">
+                            <span class="date">Created: ${formatSimpleDate(bug.creation_time)}</span>
+                        </div>
+                        <div class="bug-data">
+                            <span class="date">Updated: ${formatSimpleDate(bug.last_change_time)}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            bugList.innerHTML = resultHtml;
+        }
+
+        // HTML escape utility
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
