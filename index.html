@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Media S2 &amp; Security Dashboard</title>
+    <title>Media Dashboard</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f172a'/><path d='M8,30 C6,24 9,19 7,14 C11,17 10,23 9,27 C11,20 13,16 12,11 C15,15 15,21 14,27 C16,20 18,15 17,11 C19,15 20,20 18,27 C17,21 20,16 22,14 C21,19 22,24 20,30Z' fill='%23f97316'/><path d='M11,30 C10,25 12,21 11,17 C13,20 13,24 12,28 C13.5,22 15,19 14,15 C16,19 16.5,23 15,28 C16.5,23 18,19 17,15 C19,19 19.5,23 18,28 C18,23 20,20 20,17 C21,21 21,25 20,30Z' fill='%23fde68a'/><ellipse cx='16' cy='19' rx='6' ry='7' fill='%23ef4444'/><circle cx='16' cy='12' r='4' fill='%23ef4444'/><line x1='16' y1='13.5' x2='16' y2='25' stroke='%23b91c1c' stroke-width='1.5' opacity='0.7'/><circle cx='14' cy='11.5' r='1.4' fill='white'/><circle cx='18' cy='11.5' r='1.4' fill='white'/><circle cx='14.4' cy='11.7' r='0.7' fill='%237f1d1d'/><circle cx='18.4' cy='11.7' r='0.7' fill='%237f1d1d'/><line x1='14' y1='8.5' x2='11.5' y2='5' stroke='%23fca5a5' stroke-width='1.5' stroke-linecap='round'/><line x1='18' y1='8.5' x2='20.5' y2='5' stroke='%23fca5a5' stroke-width='1.5' stroke-linecap='round'/><circle cx='11.5' cy='5' r='1.5' fill='%23fca5a5'/><circle cx='20.5' cy='5' r='1.5' fill='%23fca5a5'/><line x1='10' y1='16' x2='5' y2='14' stroke='%23fca5a5' stroke-width='1.5' stroke-linecap='round'/><line x1='10' y1='19.5' x2='5' y2='19.5' stroke='%23fca5a5' stroke-width='1.5' stroke-linecap='round'/><line x1='10' y1='23' x2='5' y2='25' stroke='%23fca5a5' stroke-width='1.5' stroke-linecap='round'/><line x1='22' y1='16' x2='27' y2='14' stroke='%23fca5a5' stroke-width='1.5' stroke-linecap='round'/><line x1='22' y1='19.5' x2='27' y2='19.5' stroke='%23fca5a5' stroke-width='1.5' stroke-linecap='round'/><line x1='22' y1='23' x2='27' y2='25' stroke='%23fca5a5' stroke-width='1.5' stroke-linecap='round'/></svg>">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.0/css/all.min.css">
     <style>
@@ -284,6 +284,21 @@
             border-color: var(--accent-color);
         }
 
+        .team-select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .team-select:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+
         .refresh-btn {
             background-color: var(--accent-color);
             color: white;
@@ -558,8 +573,8 @@
         <header class="header">
             <div class="header-row">
                 <div class="title-section">
-                    <h1>Media S2 &amp; Security Dashboard</h1>
-                    <p class="subtitle">Mozilla Media S2 &amp; Security Bug Tracking</p>
+                    <h1 id="dashboardTitle">Media Dashboard</h1>
+                    <p class="subtitle" id="dashboardSubtitle">Mozilla Media S2 &amp; Security Bug Tracking</p>
                 </div>
                 <div class="leaderboard">
                     <div class="leaderboard-title">Bugs by Component</div>
@@ -631,6 +646,10 @@
             </div>
             <div class="controls">
                 <div class="control-group">
+                    <label for="teamSelect">Team:</label>
+                    <select id="teamSelect" class="team-select" onchange="onTeamChange()" title="Select which team's Bugzilla components the dashboard displays"></select>
+                </div>
+                <div class="control-group">
                     <label for="apiKeyInput">API Key:</label>
                     <input type="password" id="apiKeyInput" class="api-key-input" placeholder="Enter API key (optional)">
                     <button class="refresh-btn" onclick="refreshData()">
@@ -695,20 +714,46 @@
     <script>
         // Configuration
         const BUGZILLA_URL = 'https://bugzilla.mozilla.org/rest/bug';
-        // All components live under the Core product (see PRODUCT below).
-        // Note: 'Web Audio' is a standalone Core component, NOT prefixed with
-        // 'Audio/Video:' like its siblings.
-        const PRODUCT = 'Core';
-        const COMPONENTS = [
-            'Audio/Video',
-            'Audio/Video: cubeb',
-            'Audio/Video: GMP',
-            'Audio/Video: MediaStreamGraph',
-            'Audio/Video: Playback',
-            'Audio/Video: Recording',
-            'Audio/Video: Web Codecs',
-            'Web Audio'
-        ];
+
+        // Team definitions. Each team scopes the dashboard to its own product +
+        // component set; switching teams REPLACES the view (datasets are never
+        // merged). Add a team here and it appears in the dropdown automatically.
+        // Note: in the Media team, 'Web Audio' is a standalone Core component,
+        // NOT prefixed with 'Audio/Video:' like its siblings.
+        const TEAMS = {
+            media: {
+                label: 'Media',
+                title: 'Media Dashboard',
+                subtitle: 'Mozilla Media S2 & Security Bug Tracking',
+                product: 'Core',
+                components: [
+                    'Audio/Video',
+                    'Audio/Video: cubeb',
+                    'Audio/Video: GMP',
+                    'Audio/Video: MediaStreamGraph',
+                    'Audio/Video: Playback',
+                    'Audio/Video: Recording',
+                    'Audio/Video: Web Codecs',
+                    'Web Audio'
+                ]
+            },
+            webconferencing: {
+                label: 'Web Conferencing',
+                title: 'WebRTC Dashboard',
+                subtitle: 'Mozilla Web Conferencing S2 & Security Bug Tracking',
+                product: 'Core',
+                components: [
+                    'WebRTC',
+                    'WebRTC: Audio/Video',
+                    'WebRTC: Networking',
+                    'WebRTC: Signaling'
+                ]
+            }
+        };
+
+        // The currently selected team key; the accessor returns its config.
+        let activeTeamKey = 'media';
+        function activeTeam() { return TEAMS[activeTeamKey]; }
 
         // State
         let allBugs = [];
@@ -793,6 +838,19 @@
 
         // Initialize
         function init() {
+            // Restore the previously selected team (default: media), populate
+            // the dropdown from TEAMS, and apply the team's title/scope.
+            const storedTeam = getCookie('dashboard_team');
+            if (storedTeam && TEAMS[storedTeam]) {
+                activeTeamKey = storedTeam;
+            }
+            const teamSelect = document.getElementById('teamSelect');
+            teamSelect.innerHTML = Object.entries(TEAMS)
+                .map(([key, t]) => `<option value="${escapeHtml(key)}">${escapeHtml(t.label)}</option>`)
+                .join('');
+            teamSelect.value = activeTeamKey;
+            applyTeam();
+
             // Load API key from cookie
             const storedApiKey = getCookie('bugzilla_api_key');
             if (storedApiKey) {
@@ -815,6 +873,33 @@
             refreshData();
         }
 
+        // Reflect the active team in the page title/header. Uses textContent so
+        // ampersands etc. render literally (no HTML injection).
+        function applyTeam() {
+            const t = activeTeam();
+            document.title = t.title;
+            document.getElementById('dashboardTitle').textContent = t.title;
+            document.getElementById('dashboardSubtitle').textContent = t.subtitle;
+        }
+
+        // Handle a team selection: persist it, retitle, clear any active
+        // filters (they don't carry meaning across a different component set),
+        // and reload from Bugzilla with the new scope.
+        function onTeamChange() {
+            const selected = document.getElementById('teamSelect').value;
+            if (!TEAMS[selected]) return;
+            activeTeamKey = selected;
+            setCookie('dashboard_team', activeTeamKey);
+            applyTeam();
+
+            // Reset filter state so the new team starts fully visible.
+            Object.keys(tagFilters).forEach(tag => { tagFilters[tag] = true; });
+            document.querySelectorAll('.toggle-card').forEach(card => card.classList.add('enabled'));
+            componentFilter = null;
+
+            refreshData();
+        }
+
         // Keywords that mark a bug as security-relevant. These are surfaced
         // regardless of severity (see fetchBugs) so open security issues aren't
         // hidden just because they lack, or carry a non-S2, severity rating.
@@ -823,14 +908,14 @@
         // Build the shared query params for a Bugzilla component query
         function buildBaseParams(apiKey) {
             const params = new URLSearchParams({
-                product: PRODUCT,
+                product: activeTeam().product,
                 bug_status: '__open__',
                 include_fields: 'id,summary,component,status,priority,severity,assigned_to,creation_time,last_change_time,keywords',
                 limit: 0
             });
 
             // Add each component as a separate parameter
-            COMPONENTS.forEach(comp => {
+            activeTeam().components.forEach(comp => {
                 params.append('component', comp);
             });
 
