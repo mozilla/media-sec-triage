@@ -857,6 +857,9 @@
                 document.getElementById('apiKeyInput').value = storedApiKey;
             }
 
+            // Restore the saved filter-tab states and sync the tiles.
+            restoreTagFilters();
+
             // Delegate leaderboard clicks so rows re-rendered on each update
             // stay interactive without re-binding.
             const lbList = document.getElementById('leaderboardList');
@@ -882,9 +885,11 @@
             document.getElementById('dashboardSubtitle').textContent = t.subtitle;
         }
 
-        // Handle a team selection: persist it, retitle, clear any active
-        // filters (they don't carry meaning across a different component set),
-        // and reload from Bugzilla with the new scope.
+        // Handle a team selection: persist it, retitle, and reload from
+        // Bugzilla with the new scope. The tag-filter tabs are keyword-based and
+        // team-independent, so they're preserved across the switch. Only the
+        // component filter is cleared, since it names a component that may not
+        // exist in the newly selected team.
         function onTeamChange() {
             const selected = document.getElementById('teamSelect').value;
             if (!TEAMS[selected]) return;
@@ -892,9 +897,6 @@
             setCookie('dashboard_team', activeTeamKey);
             applyTeam();
 
-            // Reset filter state so the new team starts fully visible.
-            Object.keys(tagFilters).forEach(tag => { tagFilters[tag] = true; });
-            document.querySelectorAll('.toggle-card').forEach(card => card.classList.add('enabled'));
             componentFilter = null;
 
             refreshData();
@@ -1060,6 +1062,7 @@
             tagFilters[tag] = !tagFilters[tag];
             const card = document.querySelector(`.toggle-card[data-tag="${tag}"]`);
             if (card) card.classList.toggle('enabled', tagFilters[tag]);
+            saveTagFilters();
             applyTagFilters();
         }
 
@@ -1069,7 +1072,38 @@
             Object.keys(tagFilters).forEach(tag => { tagFilters[tag] = true; });
             document.querySelectorAll('.toggle-card').forEach(card => card.classList.add('enabled'));
             componentFilter = null;
+            saveTagFilters();
             applyTagFilters();
+        }
+
+        // Persist the current tag-filter toggle states so they survive reloads.
+        function saveTagFilters() {
+            setCookie('tag_filters', JSON.stringify(tagFilters));
+        }
+
+        // Restore tag-filter states from the cookie (if any) and sync the tiles.
+        // Only known keys with boolean values are applied, so a stale or
+        // malformed cookie can't introduce bogus filters.
+        function restoreTagFilters() {
+            const stored = getCookie('tag_filters');
+            if (stored) {
+                try {
+                    const saved = JSON.parse(stored);
+                    Object.keys(tagFilters).forEach(tag => {
+                        if (typeof saved[tag] === 'boolean') tagFilters[tag] = saved[tag];
+                    });
+                } catch (e) {
+                    console.warn('Failed to parse stored tag filters:', e);
+                }
+            }
+            syncToggleCards();
+        }
+
+        // Reflect the current tagFilters state on the toggle tiles.
+        function syncToggleCards() {
+            document.querySelectorAll('.toggle-card[data-tag]').forEach(card => {
+                card.classList.toggle('enabled', !!tagFilters[card.dataset.tag]);
+            });
         }
 
         // Build a Bugzilla buglist.cgi URL for every currently visible bug and
