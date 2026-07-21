@@ -352,7 +352,7 @@
 
         .table-header {
             display: grid;
-            grid-template-columns: 80px 2fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
+            grid-template-columns: 80px 2fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
             gap: 4px;
             padding: 16px;
             background-color: var(--bg-tertiary);
@@ -393,7 +393,7 @@
 
         .bug-entry {
             display: grid;
-            grid-template-columns: 80px 2fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
+            grid-template-columns: 80px 2fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
             gap: 4px;
             padding: 16px;
             border-bottom: 1px solid var(--border-color);
@@ -487,6 +487,27 @@
         .tag-ai-involved {
             background-color: #7c3aed;
             color: #ffffff;
+        }
+
+        .tag-needinfo {
+            background-color: #0891b2;
+            color: #ffffff;
+        }
+
+        /* The needinfo cell can hold several requestee chips, so let it wrap
+           instead of truncating like the other single-value data cells. */
+        .bug-data.needinfo {
+            white-space: normal;
+            overflow: visible;
+            text-overflow: clip;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            align-items: flex-start;
+        }
+
+        .needinfo-none {
+            color: var(--text-muted);
         }
 
         .tag-meta-hidden {
@@ -694,6 +715,9 @@
                 </div>
                 <div class="table-header-item" onclick="sortTable('assignee')" data-sort="assignee">
                     Assignee <span class="sort-icon" id="sort-assignee">⇅</span>
+                </div>
+                <div class="table-header-item" onclick="sortTable('needinfo')" data-sort="needinfo">
+                    Needinfo <span class="sort-icon" id="sort-needinfo">⇅</span>
                 </div>
                 <div class="table-header-item" onclick="sortTable('created')" data-sort="created">
                     Created <span class="sort-icon" id="sort-created">⇅</span>
@@ -912,7 +936,7 @@
             const params = new URLSearchParams({
                 product: activeTeam().product,
                 bug_status: '__open__',
-                include_fields: 'id,summary,component,status,priority,severity,assigned_to,creation_time,last_change_time,keywords',
+                include_fields: 'id,summary,component,status,priority,severity,assigned_to,creation_time,last_change_time,keywords,flags',
                 limit: 0
             });
 
@@ -1030,6 +1054,21 @@
             } finally {
                 refreshBtn.disabled = false;
             }
+        }
+
+        // Return a bug's pending needinfo flags (name 'needinfo', status '?').
+        // Other flag types and already-answered needinfos are ignored.
+        function getNeedinfos(bug) {
+            return (bug.flags || []).filter(f => f.name === 'needinfo' && f.status === '?');
+        }
+
+        // Sort key for the needinfo column: the requestees joined into a string.
+        // Bugs with no pending needinfo yield '' so, under the default
+        // descending sort, needinfo'd bugs surface at the top.
+        function needinfoSortKey(bug) {
+            return getNeedinfos(bug)
+                .map(f => f.requestee || f.setter || '')
+                .join(', ');
         }
 
         // A bug passes the tag filters if any tag it carries is toggled on.
@@ -1245,8 +1284,9 @@
             const field = fieldMap[sortColumn] || sortColumn;
 
             filteredBugs.sort((a, b) => {
-                let aValue = a[field];
-                let bValue = b[field];
+                // Needinfo isn't a plain bug field; derive its sort key.
+                let aValue = sortColumn === 'needinfo' ? needinfoSortKey(a) : a[field];
+                let bValue = sortColumn === 'needinfo' ? needinfoSortKey(b) : b[field];
 
                 // Handle null/undefined values
                 if (aValue === null || aValue === undefined) aValue = '';
@@ -1359,6 +1399,23 @@
                 const isClosed = !bug.is_open;
                 if (isClosed) statusClass = 'status-closed';
 
+                // Needinfo requests: one chip per pending flag, showing who is
+                // being asked (the requestee). A '-' means no open needinfo.
+                const needinfos = getNeedinfos(bug);
+                let needinfoHtml;
+                if (needinfos.length === 0) {
+                    needinfoHtml = '<span class="needinfo-none">-</span>';
+                } else {
+                    needinfoHtml = needinfos.map(f => {
+                        const who = f.requestee || f.setter || '';
+                        const shortWho = who ? who.split('@')[0] : 'needinfo?';
+                        const title = who
+                            ? `Needinfo requested from ${who}`
+                            : 'Needinfo requested';
+                        return `<span class="tag tag-needinfo" title="${escapeHtml(title)}"><i class="fas fa-user-clock"></i> ${escapeHtml(shortWho)}</span>`;
+                    }).join('');
+                }
+
                 return `
                     <div class="bug-entry">
                         <div class="bug-number">${bug.id}</div>
@@ -1375,11 +1432,12 @@
                         <div class="bug-data" data-label="Assignee" title="${escapeHtml(bug.assigned_to || 'Unassigned')}">
                             ${escapeHtml(bug.assigned_to || '-')}
                         </div>
-                        <div class="bug-data">
-                            <span class="date">Created: ${formatSimpleDate(bug.creation_time)}</span>
+                        <div class="bug-data needinfo" data-label="Needinfo">${needinfoHtml}</div>
+                        <div class="bug-data" data-label="Created">
+                            <span class="date">${formatSimpleDate(bug.creation_time)}</span>
                         </div>
-                        <div class="bug-data">
-                            <span class="date">Updated: ${formatSimpleDate(bug.last_change_time)}</span>
+                        <div class="bug-data" data-label="Updated">
+                            <span class="date">${formatSimpleDate(bug.last_change_time)}</span>
                         </div>
                     </div>
                 `;
