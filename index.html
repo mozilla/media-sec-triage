@@ -494,9 +494,20 @@
             color: #ffffff;
         }
 
-        /* The needinfo cell can hold several requestee chips, so let it wrap
-           instead of truncating like the other single-value data cells. */
-        .bug-data.needinfo {
+        .tag-assignee {
+            background-color: #475569;
+            color: #ffffff;
+        }
+
+        .tag-unassigned {
+            background-color: #b91c1c;
+            color: #ffffff;
+        }
+
+        /* Chip cells (needinfo, assignee) can hold one or more chips, so let
+           them wrap instead of truncating like the other single-value cells. */
+        .bug-data.needinfo,
+        .bug-data.assignee {
             white-space: normal;
             overflow: visible;
             text-overflow: clip;
@@ -1399,6 +1410,18 @@
                 const isClosed = !bug.is_open;
                 if (isClosed) statusClass = 'status-closed';
 
+                // Assignee chip. Bugzilla's default owner (nobody@mozilla.org),
+                // or a missing assignee, renders as a red "unassigned" chip;
+                // anyone else shows their username with the full email on hover.
+                const assignee = bug.assigned_to || '';
+                let assigneeHtml;
+                if (!assignee || assignee === 'nobody@mozilla.org') {
+                    assigneeHtml = `<span class="tag tag-unassigned" title="Unassigned"><i class="fas fa-user-slash"></i> unassigned</span>`;
+                } else {
+                    const shortName = assignee.split('@')[0];
+                    assigneeHtml = `<span class="tag tag-assignee" title="${escapeHtml(assignee)}"><i class="fas fa-user"></i> ${escapeHtml(shortName)}</span>`;
+                }
+
                 // Needinfo requests: one chip per pending flag, showing who is
                 // being asked (the requestee). A '-' means no open needinfo.
                 const needinfos = getNeedinfos(bug);
@@ -1429,9 +1452,7 @@
                         <div class="bug-data ${statusClass}" data-label="Status">${escapeHtml(bug.status || 'N/A')}</div>
                         <div class="bug-data ${priorityClass}" data-label="Priority">${escapeHtml(bug.priority || 'N/A')}</div>
                         <div class="bug-data" data-label="Severity">${escapeHtml(bug.severity || 'N/A')}</div>
-                        <div class="bug-data" data-label="Assignee" title="${escapeHtml(bug.assigned_to || 'Unassigned')}">
-                            ${escapeHtml(bug.assigned_to || '-')}
-                        </div>
+                        <div class="bug-data assignee" data-label="Assignee">${assigneeHtml}</div>
                         <div class="bug-data needinfo" data-label="Needinfo">${needinfoHtml}</div>
                         <div class="bug-data" data-label="Created">
                             <span class="date">${formatSimpleDate(bug.creation_time)}</span>
